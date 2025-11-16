@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload";
 
-export const SocialHub: CollectionConfig = {
+const SocialHub: CollectionConfig = {
   slug: "social-hub",
   admin: { useAsTitle: "title" },
   access: {
@@ -22,3 +22,5 @@ export const SocialHub: CollectionConfig = {
     { name: "externalLink", type: "text" },
   ],
 };
+
+export default SocialHub;

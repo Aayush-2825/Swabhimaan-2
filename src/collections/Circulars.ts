@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload";
 
-export const Circulars: CollectionConfig = {
+const Circulars: CollectionConfig = {
   slug: "circulars",
   admin: { useAsTitle: "title" },
   access: {
@@ -35,3 +35,5 @@ export const Circulars: CollectionConfig = {
     { name: "publishedAt", type: "date", defaultValue: new Date().toISOString() },
   ],
 };
+
+export default Circulars;

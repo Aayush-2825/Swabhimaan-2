@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload";
 
-export const Media: CollectionConfig = {
+const Media: CollectionConfig = {
   slug: "media",
   upload: {
     staticDir: "media",
@@ -14,3 +14,5 @@ export const Media: CollectionConfig = {
   },
   fields: [],
 };
+
+export default Media;

@@ -4,7 +4,7 @@ import {
   EXPERIMENTAL_TableFeature,
 } from '@payloadcms/richtext-lexical'
 
-export const defaultLexical = lexicalEditor({
+const defaultLexical = lexicalEditor({
   features: ({ defaultFeatures }) => [
     ...defaultFeatures,
 
@@ -14,3 +14,5 @@ export const defaultLexical = lexicalEditor({
     EXPERIMENTAL_TableFeature(),
   ],
 })
+
+export default defaultLexical;

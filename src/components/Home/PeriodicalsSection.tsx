@@ -1,13 +1,13 @@
 import SectionHeading from "./SectionHeading";
 import Link from "next/link";
 import Image from "next/image";
+import type { Periodical } from "@/payload-types";
 
-export default function PeriodicalsSection({
-  periodicals,
-}: {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  periodicals: any[];
-}) {
+interface Props {
+  periodicals: Periodical[];
+}
+
+export default function PeriodicalsSection({ periodicals }: Props) {
   return (
     <section className="py-20 bg-white dark:bg-neutral-950">
       <div className="max-w-7xl mx-auto px-6 lg:px-8 text-center">
@@ -30,55 +30,66 @@ export default function PeriodicalsSection({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-            {periodicals.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col bg-white dark:bg-neutral-900 rounded-2xl shadow-sm hover:shadow-lg transition overflow-hidden"
-              >
-                {/* Cover Image */}
-                {item.coverImage?.url && (
-                  <div className="relative h-56 w-full">
-                    <Image
-                      src={item.coverImage.url}
-                      alt={item.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                )}
+            {periodicals.map((item) => {
+              const coverImageUrl =
+                typeof item.coverImage === "string"
+                  ? item.coverImage
+                  : item.coverImage?.url;
 
-                {/* Content */}
-                <div className="p-5 flex flex-col flex-1 text-left">
-                  <h3 className="text-lg font-semibold text-neutral-900 dark:text-white line-clamp-2 mb-2">
-                    {item.title}
-                  </h3>
+              const pdfUrl =
+                typeof item.pdf === "string" ? item.pdf : item.pdf?.url;
 
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                    {new Date(item.publishedAt).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
-
-                  <p className="text-sm text-gray-700 dark:text-gray-300 mb-5 line-clamp-3">
-                    {item.description ||
-                      "Swabhimaan official periodical release"}
-                  </p>
-
-                  {/* PDF Button */}
-                  {item.pdf?.url && (
-                    <Link
-                      href={item.pdf.url}
-                      target="_blank"
-                      className="mt-auto inline-block bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-700 transition text-center"
-                    >
-                      View PDF
-                    </Link>
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-col bg-white dark:bg-neutral-900 rounded-2xl shadow-sm hover:shadow-lg transition overflow-hidden"
+                >
+                  {/* Cover Image */}
+                  {coverImageUrl && (
+                    <div className="relative h-56 w-full">
+                      <Image
+                        src={coverImageUrl}
+                        alt={item.title}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
                   )}
+
+                  {/* Content */}
+                  <div className="p-5 flex flex-col flex-1 text-left">
+                    <h3 className="text-lg font-semibold text-neutral-900 dark:text-white line-clamp-2 mb-2">
+                      {item.title}
+                    </h3>
+
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                      {item.publishedAt
+                        ? new Date(item.publishedAt).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : ""}
+                    </p>
+
+                    <p className="text-sm text-gray-700 dark:text-gray-300 mb-5 line-clamp-3">
+                      {item.description || "Swabhimaan official periodical release"}
+                    </p>
+
+                    {/* PDF Button */}
+                    {pdfUrl && (
+                      <Link
+                        href={pdfUrl}
+                        target="_blank"
+                        className="mt-auto inline-block bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-700 transition text-center"
+                      >
+                        View PDF
+                      </Link>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload";
 
-export const PressReleases: CollectionConfig = {
+const PressReleases: CollectionConfig = {
   slug: "press-releases",
   admin: { useAsTitle: "title" },
   access: {
@@ -29,3 +29,5 @@ export const PressReleases: CollectionConfig = {
     { name: "publishedAt", type: "date", defaultValue: new Date().toISOString() },
   ],
 };
+
+export default PressReleases;

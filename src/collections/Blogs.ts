@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload";
 
-export const Blogs: CollectionConfig = {
+const Blogs: CollectionConfig = {
   slug: "blogs",
   admin: { useAsTitle: "title" },
   access: {
@@ -34,3 +34,5 @@ export const Blogs: CollectionConfig = {
     }
   ],
 };
+
+export default Blogs;

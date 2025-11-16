@@ -1,22 +1,19 @@
 import { FaLeaf, FaRecycle, FaLightbulb, FaHandsHelping } from "react-icons/fa";
 // import { BlogDisplay4Society } from "@/components/Blog/BlogDisplay4Society";
 import Link from "next/link";
-import { CalendarDays, User } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import Image from "next/image";
+import { payload } from "@/lib/payload";
+import { SocietyStory } from "@/payload-types";
 
 export default async function FourSocietyPage() {
-  const apiURL = process.env.NEXT_PUBLIC_PAYLOAD_URL;
+  const storiesData = await payload.find({
+    collection: "society-stories",
+    limit: 50,
+    sort: "-publishedAt",
+  });
 
-  const res = await fetch(
-    `${apiURL}/api/society-stories?limit=50&sort=-publishedAt`,
-    {
-      next: { revalidate: 60 },
-    }
-  );
-
-  if (!res.ok) throw new Error("Failed to fetch blogs");
-  const data = await res.json();
-  const stories = data.docs;
+  const stories = storiesData.docs;
 
   return (
     <main className="relative min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 overflow-hidden">
@@ -53,26 +50,24 @@ export default async function FourSocietyPage() {
 
         {/* 🌱 Stories Grid */}
         <div className="grid md:grid-cols-2 gap-10 relative z-10">
-          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-          {stories.map((story: any) => {
-            const readTime = Math.max(
-              2,
-              Math.ceil((story?.contentText?.length || 800) / 250)
-            );
-
+          {stories.map((story: SocietyStory) => {
+            const featureImageUrl =
+              typeof story.featureImage === "string"
+                ? story.featureImage
+                : story.featureImage?.url;
             return (
               <div
                 key={story.id}
-                className="flex flex-col bg-white dark:bg-neutral-900 rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-shadow duration-300"
+                className="flex flex-col bg-white dark:bg-neutral-900 rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-shadow duration-300 group"
               >
                 {/* Cover Image */}
-                {story.featureImage?.url && (
+                {featureImageUrl && (
                   <div className="relative h-52 md:h-60 w-full">
                     <Image
-                      src={story.featureImage.url}
+                      src={featureImageUrl}
                       alt={story.title}
                       fill
-                      className="object-cover"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                 )}
@@ -86,38 +81,18 @@ export default async function FourSocietyPage() {
                   {/* Metadata */}
                   <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-600 dark:text-neutral-400 mb-4">
                     <div className="flex items-center gap-1.5">
-                      <User size={16} /> {story.author?.name ?? "Admin"}
-                    </div>
-                    <div className="flex items-center gap-1.5">
                       <CalendarDays size={16} />{" "}
                       {new Date(
                         story.publishedAt || story.createdAt
                       ).toLocaleDateString()}
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      {readTime} min read
-                    </div>
                   </div>
 
                   {/* Excerpt */}
-                  {story.excerpt && (
+                  {story.summary && (
                     <p className="text-neutral-700 dark:text-neutral-300 mb-4 line-clamp-3">
-                      {story.excerpt}
+                      {story.summary}
                     </p>
-                  )}
-
-                  {/* Tags */}
-                  {story.tags?.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {story.tags.map((t: string) => (
-                        <span
-                          key={t}
-                          className="px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
                   )}
 
                   {/* Read More */}

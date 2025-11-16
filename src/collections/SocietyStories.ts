@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload";
 
-export const SocietyStories: CollectionConfig = {
+const SocietyStories: CollectionConfig = {
   slug: "society-stories",
   admin: { useAsTitle: "title" },
   access: {
@@ -29,3 +29,5 @@ export const SocietyStories: CollectionConfig = {
     { name: "publishedAt", type: "date", defaultValue: new Date().toISOString() },
   ],
 };
+
+export default SocietyStories;

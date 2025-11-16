@@ -5,16 +5,17 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
-import { Users } from './collections/Users'
-import { Media } from './collections/Media'
-import { PressReleases } from './collections/PressReleases'
-import { SwabhimaanStories } from './collections/SwabhimaanStories'
-import { SocietyStories } from './collections/SocietyStories'
-import { Blogs } from './collections/Blogs'
-import { Circulars } from './collections/Circulars'
-import { Periodicals } from './collections/Periodicals'
-import { SocialHub } from './collections/SocialHub'
-import { defaultLexical } from './fields/defaultLexical'
+
+import Users from './collections/Users'
+import Media from './collections/Media'
+import PressReleases from './collections/PressReleases'
+import SwabhimaanStories from './collections/SwabhimaanStories'
+import SocietyStories from './collections/SocietyStories'
+import Blogs from './collections/Blogs'
+import Circulars from './collections/Circulars'
+import Periodicals from './collections/Periodicals'
+import SocialHub from './collections/SocialHub'
+import defaultLexical from './fields/defaultLexical'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)

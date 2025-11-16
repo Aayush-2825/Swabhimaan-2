@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload";
 
-export const Periodicals: CollectionConfig = {
+const Periodicals: CollectionConfig = {
   slug: "periodicals",
   admin: {
     useAsTitle: "title",
@@ -76,3 +76,5 @@ export const Periodicals: CollectionConfig = {
     },
   ],
 };
+
+export default Periodicals;

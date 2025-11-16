@@ -2,31 +2,47 @@ import React from "react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link"; // <--- import Link
-import { CalendarDays, User, Clock, ChevronLeft } from "lucide-react"; // optional icon
+import Link from "next/link";
+import {
+  CalendarDays,
+  User as UserIcon,
+  ChevronLeft,
+} from "lucide-react";
+import { payload } from "@/lib/payload"; // your helper
 
 export default async function BlogDetails({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: { slug: string };
 }) {
-  const { slug } = await params;
+  const { slug } = params;
 
-  const apiURL = process.env.NEXT_PUBLIC_PAYLOAD_URL;
+  // Fetch blog from Payload directly
+  const result = await payload.find({
+    collection: "blogs",
+    where: {
+      slug: {
+        equals: slug,
+      },
+    },
+    limit: 1,
+  });
 
-  const res = await fetch(
-    `${apiURL}/api/blogs?where[slug][equals]=${encodeURIComponent(slug)}&limit=1`,
-    { next: { revalidate: 60 } }
-  );
+  const blog = result.docs[0];
+  if (!blog) return notFound();
 
-  if (!res.ok) throw new Error("Failed to fetch blog");
-  const data = await res.json();
-  if (!data?.docs?.length) return notFound();
+  // Type guards for union types
+  const featureImageUrl =
+    typeof blog.featureImage === "string"
+      ? blog.featureImage
+      : blog.featureImage?.url;
 
-  const blog = data.docs[0];
-  const lexicalValue = blog.content;
+  const authorName =
+    typeof blog.author === "string"
+      ? blog.author
+      : (blog.author?.name ?? "Admin");
 
-  if (!lexicalValue) {
+  if (!blog.content) {
     return (
       <div className="container mx-auto py-10">
         <h1 className="text-3xl font-bold">No content</h1>
@@ -34,18 +50,13 @@ export default async function BlogDetails({
     );
   }
 
-  const estimatedReadTime = Math.max(
-    2,
-    Math.ceil((blog?.contentText?.length || 800) / 250)
-  );
-
   return (
     <div className="min-h-screen bg-white dark:bg-neutral-950 pt-10 pb-20">
       <div className="container mx-auto px-4 max-w-4xl">
-        {/* Back to all posts */}
+        {/* Back link */}
         <div className="mb-6">
           <Link
-            href="/blogs" // change to your blog listing route
+            href="/blogs"
             className="inline-flex items-center text-sm text-blue-600 dark:text-blue-400 hover:underline"
           >
             <ChevronLeft size={16} className="mr-1" />
@@ -54,11 +65,11 @@ export default async function BlogDetails({
         </div>
 
         {/* Cover Image */}
-        {blog.featureImage?.url && (
+        {featureImageUrl && (
           <div className="w-full mb-10">
             <Image
-              src={blog.featureImage.url}
-              alt={blog.title}
+              src={featureImageUrl}
+              alt={blog.title || "Blog Image"}
               width={1600}
               height={900}
               className="rounded-2xl shadow-md object-cover"
@@ -74,24 +85,19 @@ export default async function BlogDetails({
         {/* Metadata */}
         <div className="flex flex-wrap items-center gap-4 text-sm text-neutral-600 dark:text-neutral-400 mb-10">
           <div className="flex items-center gap-1.5">
-            <User size={16} />
-            {blog.author?.name ?? "Admin"}
+            <UserIcon size={16} />
+            {authorName}
           </div>
 
           <div className="flex items-center gap-1.5">
             <CalendarDays size={16} />
             {new Date(blog.publishedAt || blog.createdAt).toLocaleDateString()}
           </div>
-
-          <div className="flex items-center gap-1.5">
-            <Clock size={16} />
-            {estimatedReadTime} min read
-          </div>
         </div>
 
         {/* Tags */}
-        {blog.tags?.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-10">
+        {blog.tags?.length ? (
+          <div className="flex flex-wrap gap-2 mb-4">
             {blog.tags.map((t: string) => (
               <span
                 key={t}
@@ -101,7 +107,7 @@ export default async function BlogDetails({
               </span>
             ))}
           </div>
-        )}
+        ) : null}
 
         {/* Rich Text Content */}
         <div className="blog-content">

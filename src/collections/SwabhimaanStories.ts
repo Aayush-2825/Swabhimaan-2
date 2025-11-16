@@ -1,6 +1,6 @@
 import { CollectionConfig } from "payload";
 
-export const SwabhimaanStories: CollectionConfig = {
+const SwabhimaanStories: CollectionConfig = {
   slug: "swabhimaan-stories",
   admin: { useAsTitle: "title" },
   access: {
@@ -33,3 +33,5 @@ export const SwabhimaanStories: CollectionConfig = {
     },
   ],
 };
+
+export default SwabhimaanStories;
