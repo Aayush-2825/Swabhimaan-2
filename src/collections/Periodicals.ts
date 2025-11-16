@@ -11,6 +11,7 @@ export const Periodicals: CollectionConfig = {
     read: () => true, // public can read
     create: ({ req }) => !!req.user, // only logged-in users
     update: ({ req }) => !!req.user,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     delete: ({ req }) => (req.user as any)?.role === "admin", // only admin
   },
   fields: [

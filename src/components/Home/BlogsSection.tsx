@@ -1,6 +1,6 @@
 import SectionHeading from "./SectionHeading";
 import ContentCard from "./ContentCard";
-
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function BlogsSection({ blogs }: { blogs: any[] }) {
   return (
     <section className="py-20 bg-gray-50 dark:bg-neutral-950">

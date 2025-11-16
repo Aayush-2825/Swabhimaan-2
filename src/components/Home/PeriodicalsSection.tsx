@@ -1,11 +1,11 @@
 import SectionHeading from "./SectionHeading";
-import ContentCard from "./ContentCard";
 import Link from "next/link";
 import Image from "next/image";
 
 export default function PeriodicalsSection({
   periodicals,
 }: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   periodicals: any[];
 }) {
   return (

@@ -7,6 +7,7 @@ export const Circulars: CollectionConfig = {
     read: () => true,
     create: ({ req }) => !!req.user,
     update: ({ req }) => !!req.user,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     delete: ({ req }) => (req.user as any)?.role === "admin",
   },
   fields: [

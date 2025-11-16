@@ -50,6 +50,7 @@ export default async function SwabhimaanStoriesPage() {
 
         {/* 🌱 Stories Grid */}
         <div className="grid md:grid-cols-2 gap-10 relative z-10">
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
           {stories.map((story: any) => {
             const readTime = Math.max(
               2,

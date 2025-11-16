@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 interface ContentCardProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   item: any;
   type?: string; // internal link type
   href?: string; // optional external URL

@@ -27,6 +27,7 @@ export default async function BlogsPage() {
         </h1>
 
         <div className="grid md:grid-cols-2 gap-10">
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
           {blogs.map((blog: any) => {
             const estimatedReadTime = Math.max(
               2,
