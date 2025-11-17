@@ -11,7 +11,7 @@ export default async function StoriesDetails({
 }: {
   params: { slug: string };
 }) {
-  const { slug } = params;
+  const { slug } = await params;
 
   // Fetch blog from Payload directly
   const result = await payload.find({

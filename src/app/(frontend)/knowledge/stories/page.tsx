@@ -97,7 +97,7 @@ export default async function SwabhimaanStoriesPage() {
 
                   {/* Read More */}
                   <Link
-                    href={`/knowledge/4society/${story.slug}`}
+                    href={`/knowledge/stories/${story.slug}`}
                     className="mt-auto inline-block text-blue-600 dark:text-blue-400 hover:underline font-medium"
                   >
                     Read more →

@@ -18,10 +18,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div>
+    <html>
+      <body>
       <Navbar />
       <main className="flex-grow">{children}</main>
       <Footer />
-    </div>
+      </body>
+    </html>
   );
 }
