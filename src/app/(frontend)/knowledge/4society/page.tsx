@@ -1,3 +1,6 @@
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 import { FaLeaf, FaRecycle, FaLightbulb, FaHandsHelping } from "react-icons/fa";
 // import { BlogDisplay4Society } from "@/components/Blog/BlogDisplay4Society";
 import Link from "next/link";
