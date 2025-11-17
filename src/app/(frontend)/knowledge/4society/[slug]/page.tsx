@@ -2,8 +2,8 @@ import React from "react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link"; // <--- import Link
-import { CalendarDays, ChevronLeft } from "lucide-react"; // optional icon
+import Link from "next/link";
+import { CalendarDays, ChevronLeft } from "lucide-react";
 import { payload } from "@/lib/payload";
 
 export default async function StoriesDetails({
