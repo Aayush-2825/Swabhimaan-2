@@ -16,4 +16,12 @@ const nextConfig: NextConfig = {
   },
 };
 
+module.exports = {
+  images: {
+    loader: 'custom',
+    loaderFile: './imageLoader.ts',
+  },
+}
+
+
 export default withPayload(nextConfig);
