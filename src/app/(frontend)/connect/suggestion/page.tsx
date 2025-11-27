@@ -20,7 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  email: z.string().email("Valid email is required"),
+  email: z.email("Valid email is required"),
   suggestion: z.string().min(10, "Suggestion must be at least 10 characters"),
 });
 
@@ -62,10 +62,26 @@ function SuggestionBox() {
     },
   });
 
-  const onSubmit = (data: FormData) => {
-    console.log("Suggestion submitted:", data);
-    setSubmitted(true);
-    form.reset(); // resets form to defaultValues
+  const onSubmit = async (data: FormData) => {
+    try {
+      const res = await fetch("/api/forms/suggestion-box", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const result = await res.json();
+      if (result.success) {
+        setSubmitted(true);
+        form.reset();
+      } else {
+        alert("Error: " + result.error);
+      }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      console.error(err);
+      alert("Something went wrong.");
+    }
   };
 
   if (submitted) {

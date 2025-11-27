@@ -1,9 +1,10 @@
 "use client";
 
-import { z } from "zod";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Sparkles } from "lucide-react";
+
 import {
   Form,
   FormControl,
@@ -15,64 +16,35 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Card,
-} from "@/components/ui/card";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+  stakeholderSchema,
+  csrSchema,
+  volunteerSchema,
+} from "@/lib/validations/forms";
 
-// Zod Schemas
-const stakeholderSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  organization: z.string().min(1, "Organization is required"),
-  email: z.string().email("Valid email is required"),
-  message: z.string().min(10, "Please share how you'd like to collaborate"),
-});
+import type { z } from "zod";
 
-const csrSchema = z.object({
-  companyName: z.string().min(1, "Company name is required"),
-  contactPerson: z.string().min(1, "Contact person is required"),
-  email: z.string().email("Valid email is required"),
-  projectIdea: z.string().min(10, "Please describe your project idea"),
-});
-
-const volunteerSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email("Valid email is required"),
-  skills: z.string().min(1, "Skills are required"),
-  availability: z.enum(["weekends", "evenings", "fulltime", "remote"]),
-});
-
-type StakeholderForm = z.infer<typeof stakeholderSchema>;
-type CSRForm = z.infer<typeof csrSchema>;
-type VolunteerForm = z.infer<typeof volunteerSchema>;
+type StakeholderFormType = z.infer<typeof stakeholderSchema>;
+type CSRFormType = z.infer<typeof csrSchema>;
+type VolunteerFormType = z.infer<typeof volunteerSchema>;
 
 export default function JoinUsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-emerald-50/20 py-8 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-5xl mx-auto">
-        {/* Hero Header */}
-        <div className="text-center mb-8 sm:mb-12">
-          <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-emerald-500 rounded-2xl mb-4 shadow-lg">
-            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
-          </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 mb-3 px-4">
-            Join Our Movement
-          </h1>
-          <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto px-4">
-            Partner with us as a stakeholder, CSR collaborator, or volunteer to create lasting impact.
-          </p>
-          <div className="w-20 h-1 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full mx-auto mt-5"></div>
-        </div>
-
-        {/* Tabbed Forms */}
-        <Card className="border rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/50 overflow-hidden">
-          <div className="bg-gradient-to-r from-slate-50 to-blue-50/50 p-4 sm:p-6 border-b border-slate-200">
+        <Hero />
+        <Card className="border rounded-3xl shadow-xl overflow-hidden">
+          <div className="bg-gradient-to-r from-slate-50 to-blue-50/50 p-6 border-b">
             <Tabs defaultValue="stakeholder" className="w-full">
               <TabsList className="grid grid-cols-3">
                 <TabsTrigger value="stakeholder">Stakeholders</TabsTrigger>
@@ -80,14 +52,16 @@ export default function JoinUsPage() {
                 <TabsTrigger value="volunteer">Volunteers</TabsTrigger>
               </TabsList>
 
-              <div className="p-4 sm:p-6 lg:p-8">
-                <TabsContent value="stakeholder" className="mt-0">
+              <div className="p-6">
+                <TabsContent value="stakeholder">
                   <StakeholderForm />
                 </TabsContent>
-                <TabsContent value="csr" className="mt-0">
+
+                <TabsContent value="csr">
                   <CSRForm />
                 </TabsContent>
-                <TabsContent value="volunteer" className="mt-0">
+
+                <TabsContent value="volunteer">
                   <VolunteerForm />
                 </TabsContent>
               </div>
@@ -99,16 +73,57 @@ export default function JoinUsPage() {
   );
 }
 
-// === STAKEHOLDER FORM ===
+/* -------------------- Hero -------------------- */
+function Hero() {
+  return (
+    <div className="text-center mb-8 sm:mb-12">
+      <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-blue-500 to-emerald-500 rounded-2xl shadow-lg mb-4">
+        <Sparkles className="w-7 h-7 text-white" />
+      </div>
+      <h1 className="text-4xl font-bold text-slate-900 mb-3">
+        Join Our Movement
+      </h1>
+      <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+        Partner with us as a stakeholder, CSR collaborator, or volunteer to
+        create lasting impact.
+      </p>
+    </div>
+  );
+}
+
+/* ---------------- Stakeholder Form ---------------- */
 function StakeholderForm() {
-  const form = useForm<StakeholderForm>({
+  const [loading, setLoading] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const form = useForm<StakeholderFormType>({
     resolver: zodResolver(stakeholderSchema),
     defaultValues: { name: "", organization: "", email: "", message: "" },
   });
 
-  const onSubmit = (data: StakeholderForm) => {
-    console.log("Stakeholder:", data);
-    // TODO: API call
+  const onSubmit = async (data: StakeholderFormType) => {
+    setStatusMsg(null);
+    try {
+      setLoading(true);
+      const res = await fetch("/api/forms/stakeholder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error ?? "Submission failed");
+      }
+
+      setStatusMsg("Thank you! Your stakeholder request has been submitted.");
+      form.reset();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      setStatusMsg(`Error: ${err?.message ?? "Something went wrong"}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -118,6 +133,7 @@ function StakeholderForm() {
           title="Connect as a Stakeholder"
           desc="Join us in shaping policy and driving strategic initiatives."
         />
+
         <FormField
           control={form.control}
           name="name"
@@ -131,6 +147,7 @@ function StakeholderForm() {
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="organization"
@@ -138,12 +155,16 @@ function StakeholderForm() {
             <FormItem>
               <FormLabel>Organization *</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Ministry of Tribal Affairs" {...field} />
+                <Input
+                  placeholder="e.g., Ministry of Tribal Affairs"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="email"
@@ -151,12 +172,17 @@ function StakeholderForm() {
             <FormItem>
               <FormLabel>Email Address *</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="your.email@example.com" {...field} />
+                <Input
+                  type="email"
+                  placeholder="your.email@example.com"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="message"
@@ -174,23 +200,67 @@ function StakeholderForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled>
-          Submit Application (Coming Soon)
-        </Button>
+
+        <div>
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Submitting..." : "Submit"}
+          </Button>
+          {statusMsg && (
+            <p
+              className={`mt-3 text-sm ${
+                statusMsg.startsWith("Error")
+                  ? "text-rose-600"
+                  : "text-emerald-700"
+              }`}
+            >
+              {statusMsg}
+            </p>
+          )}
+        </div>
       </form>
     </Form>
   );
 }
 
-// === CSR FORM ===
+/* ---------------- CSR Form ---------------- */
 function CSRForm() {
-  const form = useForm<CSRForm>({
+  const [loading, setLoading] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const form = useForm<CSRFormType>({
     resolver: zodResolver(csrSchema),
-    defaultValues: { companyName: "", contactPerson: "", email: "", projectIdea: "" },
+    defaultValues: {
+      companyName: "",
+      contactPerson: "",
+      email: "",
+      projectIdea: "",
+    },
   });
 
-  const onSubmit = (data: CSRForm) => {
-    console.log("CSR:", data);
+  const onSubmit = async (data: CSRFormType) => {
+    setStatusMsg(null);
+    try {
+      setLoading(true);
+
+      const res = await fetch("/api/forms/csr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error ?? "Submission failed");
+      }
+
+      setStatusMsg("CSR proposal submitted successfully.");
+      form.reset();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      setStatusMsg(`Error: ${err?.message ?? "Something went wrong"}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -200,6 +270,7 @@ function CSRForm() {
           title="Propose a CSR Partnership"
           desc="Let us create sustainable social impact together."
         />
+
         <FormField
           control={form.control}
           name="companyName"
@@ -213,6 +284,7 @@ function CSRForm() {
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="contactPerson"
@@ -226,6 +298,7 @@ function CSRForm() {
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="email"
@@ -239,6 +312,7 @@ function CSRForm() {
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="projectIdea"
@@ -256,23 +330,62 @@ function CSRForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled>
-          Submit Proposal (Coming Soon)
-        </Button>
+
+        <div>
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Submitting..." : "Submit"}
+          </Button>
+          {statusMsg && (
+            <p
+              className={`mt-3 text-sm ${
+                statusMsg.startsWith("Error")
+                  ? "text-rose-600"
+                  : "text-emerald-700"
+              }`}
+            >
+              {statusMsg}
+            </p>
+          )}
+        </div>
       </form>
     </Form>
   );
 }
 
-// === VOLUNTEER FORM ===
+/* ---------------- Volunteer Form ---------------- */
 function VolunteerForm() {
-  const form = useForm<VolunteerForm>({
+  const [loading, setLoading] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const form = useForm<VolunteerFormType>({
     resolver: zodResolver(volunteerSchema),
     defaultValues: { name: "", email: "", skills: "", availability: undefined },
   });
 
-  const onSubmit = (data: VolunteerForm) => {
-    console.log("Volunteer:", data);
+  const onSubmit = async (data: VolunteerFormType) => {
+    setStatusMsg(null);
+    try {
+      setLoading(true);
+
+      const res = await fetch("/api/forms/volunteer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error ?? "Submission failed");
+      }
+
+      setStatusMsg("Volunteer application submitted! We'll be in touch.");
+      form.reset();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      setStatusMsg(`Error: ${err?.message ?? "Something went wrong"}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -282,6 +395,7 @@ function VolunteerForm() {
           title="Apply to Volunteer"
           desc="Make a difference with your time and skills."
         />
+
         <FormField
           control={form.control}
           name="name"
@@ -295,6 +409,7 @@ function VolunteerForm() {
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="email"
@@ -308,6 +423,7 @@ function VolunteerForm() {
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="skills"
@@ -315,12 +431,16 @@ function VolunteerForm() {
             <FormItem>
               <FormLabel>Skills or Expertise *</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Teaching, Design, Agriculture..." {...field} />
+                <Input
+                  placeholder="e.g., Teaching, Design, Agriculture..."
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="availability"
@@ -336,7 +456,9 @@ function VolunteerForm() {
                 <SelectContent>
                   <SelectItem value="weekends">Weekends</SelectItem>
                   <SelectItem value="evenings">Evenings (Mon–Fri)</SelectItem>
-                  <SelectItem value="fulltime">Full-time (internship)</SelectItem>
+                  <SelectItem value="fulltime">
+                    Full-time (internship)
+                  </SelectItem>
                   <SelectItem value="remote">Remote support</SelectItem>
                 </SelectContent>
               </Select>
@@ -344,24 +466,32 @@ function VolunteerForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled>
-          Apply Now (Coming Soon)
-        </Button>
+
+        <div>
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Submitting..." : "Apply Now"}
+          </Button>
+          {statusMsg && (
+            <p
+              className={`mt-3 text-sm ${
+                statusMsg.startsWith("Error")
+                  ? "text-rose-600"
+                  : "text-emerald-700"
+              }`}
+            >
+              {statusMsg}
+            </p>
+          )}
+        </div>
       </form>
     </Form>
   );
 }
 
-// === REUSABLE SUBHEADER ===
-function SectionHeader({
-  title,
-  desc,
-}: {
-  title: string;
-  desc: string;
-}) {
+/* ---------------- SectionHeader ---------------- */
+function SectionHeader({ title, desc }: { title: string; desc: string }) {
   return (
-    <div className="mb-5">
+    <div className="mb-4">
       <h3 className="text-lg font-bold text-slate-900">{title}</h3>
       <p className="text-sm text-slate-600">{desc}</p>
     </div>

@@ -76,6 +76,10 @@ export interface Config {
     'social-hub': SocialHub;
     media: Media;
     users: User;
+    stakeholders: Stakeholder;
+    'csr-forms': CsrForm;
+    volunteers: Volunteer;
+    'suggestion-box': SuggestionBox;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -92,6 +96,10 @@ export interface Config {
     'social-hub': SocialHubSelect<false> | SocialHubSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    stakeholders: StakeholdersSelect<false> | StakeholdersSelect<true>;
+    'csr-forms': CsrFormsSelect<false> | CsrFormsSelect<true>;
+    volunteers: VolunteersSelect<false> | VolunteersSelect<true>;
+    'suggestion-box': SuggestionBoxSelect<false> | SuggestionBoxSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -374,6 +382,57 @@ export interface SocialHub {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stakeholders".
+ */
+export interface Stakeholder {
+  id: string;
+  name: string;
+  organization: string;
+  email: string;
+  message: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "csr-forms".
+ */
+export interface CsrForm {
+  id: string;
+  companyName: string;
+  contactPerson: string;
+  email: string;
+  projectIdea: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "volunteers".
+ */
+export interface Volunteer {
+  id: string;
+  name: string;
+  email: string;
+  skills: string;
+  availability: 'weekends' | 'evenings' | 'fulltime' | 'remote';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suggestion-box".
+ */
+export interface SuggestionBox {
+  id: string;
+  name: string;
+  email: string;
+  suggestion: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -431,6 +490,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: string | User;
+      } | null)
+    | ({
+        relationTo: 'stakeholders';
+        value: string | Stakeholder;
+      } | null)
+    | ({
+        relationTo: 'csr-forms';
+        value: string | CsrForm;
+      } | null)
+    | ({
+        relationTo: 'volunteers';
+        value: string | Volunteer;
+      } | null)
+    | ({
+        relationTo: 'suggestion-box';
+        value: string | SuggestionBox;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -624,6 +699,53 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stakeholders_select".
+ */
+export interface StakeholdersSelect<T extends boolean = true> {
+  name?: T;
+  organization?: T;
+  email?: T;
+  message?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "csr-forms_select".
+ */
+export interface CsrFormsSelect<T extends boolean = true> {
+  companyName?: T;
+  contactPerson?: T;
+  email?: T;
+  projectIdea?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "volunteers_select".
+ */
+export interface VolunteersSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  skills?: T;
+  availability?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suggestion-box_select".
+ */
+export interface SuggestionBoxSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  suggestion?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
