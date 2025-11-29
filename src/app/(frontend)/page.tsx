@@ -1,5 +1,4 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 3600;
 
 import BlogsSection from "@/components/Home/BlogsSection";
 import ComingSoonBlock from "@/components/Home/ComingSoonBlock";
