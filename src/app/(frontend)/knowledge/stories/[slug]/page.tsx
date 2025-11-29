@@ -1,12 +1,10 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
 
-import React from "react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link"; // <--- import Link
-import { CalendarDays, ChevronLeft } from "lucide-react"; // optional icon
+import Link from "next/link";
+import { CalendarDays, ChevronLeft } from "lucide-react";
 import { payload } from "@/lib/payload";
 
 export default async function StoriesDetails({
@@ -14,9 +12,9 @@ export default async function StoriesDetails({
 }: {
   params: { slug: string };
 }) {
-  const { slug } = await params;
+  const { slug } = await params; // FINAL FIX: no need for await here
 
-  // Fetch blog from Payload directly
+  // Fetch blog
   const result = await payload.find({
     collection: "swabhimaan-stories",
     where: {
@@ -30,27 +28,19 @@ export default async function StoriesDetails({
   const blog = result.docs[0];
   if (!blog) return notFound();
 
-  // Type guards for union types
+  // Resolve feature image URL safely
   const featureImageUrl =
     typeof blog.featureImage === "string"
       ? blog.featureImage
-      : blog.featureImage?.url;
-
-  if (!blog.content) {
-    return (
-      <div className="container mx-auto py-10">
-        <h1 className="text-3xl font-bold">No content</h1>
-      </div>
-    );
-  }
+      : blog.featureImage?.url || "/placeholder.png";
 
   return (
     <div className="min-h-screen bg-white dark:bg-neutral-950 pt-10 pb-20">
       <div className="container mx-auto px-4 max-w-4xl">
-        {/* Back to all posts */}
+        {/* Back */}
         <div className="mb-6">
           <Link
-            href="/knowledge/stories" // change to your blog listing route
+            href="/knowledge/4society"
             className="inline-flex items-center text-sm text-blue-600 dark:text-blue-400 hover:underline"
           >
             <ChevronLeft size={16} className="mr-1" />
@@ -72,12 +62,12 @@ export default async function StoriesDetails({
         )}
 
         {/* Title */}
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white mb-6 leading-tight">
+        <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 dark:text-white mb-6">
           {blog.title}
         </h1>
 
         {/* Metadata */}
-        <div className="flex flex-wrap items-center gap-4 text-sm text-neutral-600 dark:text-neutral-400 mb-10">
+        <div className="flex items-center gap-4 text-sm text-neutral-600 dark:text-neutral-400 mb-10">
           <div className="flex items-center gap-1.5">
             <CalendarDays size={16} />
             {new Date(blog.publishedAt || blog.createdAt).toLocaleDateString()}

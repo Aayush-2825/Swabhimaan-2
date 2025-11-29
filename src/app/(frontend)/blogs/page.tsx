@@ -1,5 +1,4 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 30; // or 60, or 300
 
 import React from "react";
 import Image from "next/image";
@@ -11,8 +10,8 @@ import { payload } from "@/lib/payload";
 export default async function BlogsPage() {
   const data = await payload.find({
     collection: "blogs",
+    depth: 0,
     limit: 50,
-    sort: "-publishedAt",
   });
 
   const blogs = data?.docs;
@@ -36,7 +35,7 @@ export default async function BlogsPage() {
             const authorName =
               typeof blog.author === "string"
                 ? blog.author
-                : (blog.author?.name ?? "Admin");
+                : (blog.authorName ?? "Admin");
 
             return (
               <div

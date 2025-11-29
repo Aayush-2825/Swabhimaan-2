@@ -1,26 +1,28 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
+export const dynamic = "force-static";
 
 import { FaLeaf, FaRecycle, FaLightbulb, FaHandsHelping } from "react-icons/fa";
-// import { BlogDisplay4Society } from "@/components/Blog/BlogDisplay4Society";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import Image from "next/image";
 import { payload } from "@/lib/payload";
-import { SocietyStory } from "@/payload-types";
+import type { SocietyStory } from "@/payload-types";
 
 export default async function FourSocietyPage() {
   const storiesData = await payload.find({
     collection: "society-stories",
     limit: 50,
     sort: "-publishedAt",
+    where: {
+      publishedAt: { exists: true },
+    },
   });
 
   const stories = storiesData.docs;
 
   return (
     <main className="relative min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 overflow-hidden">
-      {/* 🌿 Background Accents */}
+      {/* Background Decorations */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-24 right-10 w-72 h-72 bg-gradient-to-br from-emerald-200/20 to-teal-300/10 rounded-full blur-3xl" />
         <div className="absolute bottom-32 left-10 w-96 h-96 bg-gradient-to-br from-violet-200/20 to-purple-300/10 rounded-full blur-3xl" />
@@ -28,7 +30,7 @@ export default async function FourSocietyPage() {
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto py-16 px-4 sm:px-6">
-        {/* 🪶 Header */}
+        {/* Header */}
         <header className="text-center mb-20">
           <div className="inline-flex items-center gap-2 px-6 py-3 mb-8 text-sm font-semibold text-emerald-800 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-full border border-emerald-200/50 shadow-sm backdrop-blur-sm">
             <FaLeaf className="w-4 h-4" />
@@ -44,36 +46,47 @@ export default async function FourSocietyPage() {
             analyzers — these are{" "}
             <span className="font-semibold text-emerald-700">
               living blueprints of a new rural economy
-            </span>
-            , where tribal communities lead, innovate, and thrive.
+            </span>{" "}
+            where tribal communities lead, innovate, and thrive.
           </p>
 
           <div className="w-24 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full mx-auto mt-8" />
         </header>
 
-        {/* 🌱 Stories Grid */}
+        {/* STORIES GRID */}
         <div className="grid md:grid-cols-2 gap-10 relative z-10">
           {stories.map((story: SocietyStory) => {
+            // Safe image extraction
             const featureImageUrl =
               typeof story.featureImage === "string"
                 ? story.featureImage
-                : story.featureImage?.url;
+                : (story.featureImage?.sizes?.card?.url ??
+                  story.featureImage?.url ??
+                  "/dummy.png");
+
+            const formattedDate = new Date(
+              story.publishedAt || story.createdAt
+            ).toLocaleDateString("en-IN", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+
             return (
               <div
                 key={story.id}
                 className="flex flex-col bg-white dark:bg-neutral-900 rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-shadow duration-300 group"
               >
-                {/* Cover Image */}
-                {featureImageUrl && (
-                  <div className="relative h-52 md:h-60 w-full">
-                    <Image
-                      src={featureImageUrl}
-                      alt={story.title}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                )}
+                {/* Image */}
+                <div className="relative h-52 md:h-60 w-full">
+                  <Image
+                    src={featureImageUrl}
+                    alt={story.title ?? "4Society Story"}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
 
                 <div className="p-6 flex flex-col flex-1">
                   {/* Title */}
@@ -81,26 +94,20 @@ export default async function FourSocietyPage() {
                     {story.title}
                   </h2>
 
-                  {/* Metadata */}
-                  <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-600 dark:text-neutral-400 mb-4">
-                    <div className="flex items-center gap-1.5">
-                      <CalendarDays size={16} />{" "}
-                      {new Date(
-                        story.publishedAt || story.createdAt
-                      ).toLocaleDateString()}
-                    </div>
+                  {/* Date */}
+                  <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400 mb-4">
+                    <CalendarDays size={16} />
+                    {formattedDate}
                   </div>
 
-                  {/* Excerpt */}
-                  {story.summary && (
-                    <p className="text-neutral-700 dark:text-neutral-300 mb-4 line-clamp-3">
-                      {story.summary}
-                    </p>
-                  )}
+                  {/* Summary */}
+                  <p className="text-neutral-700 dark:text-neutral-300 mb-4 line-clamp-3 min-h-[4.5rem]">
+                    {story.summary ?? "No summary available."}
+                  </p>
 
-                  {/* Read More */}
+                  {/* CTA */}
                   <Link
-                    href={`/knowledge/4society/${story.slug}`}
+                    href={`/knowledge/4society/${story.slug ?? story.id}`}
                     className="mt-auto inline-block text-blue-600 dark:text-blue-400 hover:underline font-medium"
                   >
                     Read more →
@@ -111,7 +118,7 @@ export default async function FourSocietyPage() {
           })}
         </div>
 
-        {/* 🌍 Conclusion */}
+        {/* BOTTOM SECTION */}
         <div className="relative z-10 mt-20 p-8 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-md rounded-3xl border border-emerald-100 shadow-xl">
           <div className="flex justify-center gap-6 text-emerald-600 mb-6">
             <FaRecycle className="text-2xl animate-bounce" />

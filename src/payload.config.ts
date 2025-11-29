@@ -43,7 +43,7 @@ export default buildConfig({
     Stakeholders,
     CSRForms,
     Volunteers,
-    SuggestionBox
+    SuggestionBox,
   ],
   editor: defaultLexical,
   secret: process.env.PAYLOAD_SECRET || "",
@@ -68,6 +68,7 @@ export default buildConfig({
         region: "auto", // Cloudflare R2 uses 'auto' as the region
         endpoint: process.env.S3_ENDPOINT || "",
       },
+      disableLocalStorage: true,
     }),
   ],
 });

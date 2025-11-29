@@ -11,8 +11,8 @@ const SwabhimaanStories: CollectionConfig = {
     delete: ({ req }) => (req.user as any)?.role === "admin",
   },
   fields: [
-    { name: "title", type: "text", required: true },
-    { name: "slug", type: "text", required: true, unique: true },
+    { name: "title", type: "text", required: true, index: true },
+    { name: "slug", type: "text", required: true, unique: true, index: true },
     { name: "summary", type: "textarea" },
     {
       name: "featureImage",

@@ -31,30 +31,34 @@ export default function PeriodicalsSection({ periodicals }: Props) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
             {periodicals.map((item) => {
-              const coverImageUrl =
-                typeof item.coverImage === "string"
-                  ? item.coverImage
-                  : item.coverImage?.url;
+              const cover =
+                typeof item.coverImage === "object"
+                  ? item.coverImage?.sizes?.thumbnail?.url ||
+                    item.coverImage?.url
+                  : undefined;
+
+              const coverImageUrl = cover || "/dummy.png";
 
               const pdfUrl =
-                typeof item.pdf === "string" ? item.pdf : item.pdf?.url;
+                typeof item.pdf === "string"
+                  ? item.pdf
+                  : (item.pdf?.url ?? undefined);
 
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col bg-white dark:bg-neutral-900 rounded-2xl shadow-sm hover:shadow-lg transition overflow-hidden"
+                  className="group flex flex-col bg-white dark:bg-neutral-900 rounded-2xl shadow-sm hover:shadow-lg transition overflow-hidden"
                 >
                   {/* Cover Image */}
-                  {coverImageUrl && (
-                    <div className="relative h-56 w-full">
-                      <Image
-                        src={coverImageUrl}
-                        alt={item.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                  )}
+                  <div className="relative h-56 w-full">
+                    <Image
+                      src={coverImageUrl}
+                      alt={item.title ?? "Periodical Cover"}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
 
                   {/* Content */}
                   <div className="p-5 flex flex-col flex-1 text-left">
@@ -64,16 +68,20 @@ export default function PeriodicalsSection({ periodicals }: Props) {
 
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                       {item.publishedAt
-                        ? new Date(item.publishedAt).toLocaleDateString("en-IN", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })
+                        ? new Date(item.publishedAt).toLocaleDateString(
+                            "en-IN",
+                            {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            }
+                          )
                         : ""}
                     </p>
 
                     <p className="text-sm text-gray-700 dark:text-gray-300 mb-5 line-clamp-3">
-                      {item.description || "Swabhimaan official periodical release"}
+                      {item.description ||
+                        "Swabhimaan official periodical release"}
                     </p>
 
                     {/* PDF Button */}

@@ -1,15 +1,16 @@
 import SectionHeading from "./SectionHeading";
 import ContentCard from "./ContentCard";
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function BlogsSection({ blogs }: { blogs: any[] }) {
+import type { Blog } from "@/payload-types";
+
+interface BlogsSectionProps {
+  blogs: Blog[];
+}
+
+export default function BlogsSection({ blogs }: BlogsSectionProps) {
   return (
     <section className="py-20 bg-gray-50 dark:bg-neutral-950">
       <div className="max-w-7xl mx-auto px-6 lg:px-8 text-center">
-        <SectionHeading
-          title="Our"
-          highlight="Blogs"
-          color="text-orange-600"
-        />
+        <SectionHeading title="Our" highlight="Blogs" color="text-orange-600" />
 
         <p className="text-base sm:text-lg text-gray-700 dark:text-gray-300 max-w-2xl mx-auto mb-12">
           Insights, experiences, and stories straight from our community.
@@ -29,8 +30,8 @@ export default function BlogsSection({ blogs }: { blogs: any[] }) {
                 key={blog.id}
                 item={blog}
                 type="blogs"
-                showReadTime={true}
-                showTags={true}
+                showReadTime
+                showTags
               />
             ))}
           </div>

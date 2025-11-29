@@ -1,17 +1,12 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300; // or 60, or 30
 
 import React from "react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  CalendarDays,
-  User as UserIcon,
-  ChevronLeft,
-} from "lucide-react";
-import { payload } from "@/lib/payload"; // your helper
+import { CalendarDays, User as UserIcon, ChevronLeft } from "lucide-react";
+import { payload } from "@/lib/payload";
 
 export default async function BlogDetails({
   params,
@@ -43,7 +38,7 @@ export default async function BlogDetails({
   const authorName =
     typeof blog.author === "string"
       ? blog.author
-      : (blog.author?.name ?? "Admin");
+      : (blog.authorName ?? "Admin");
 
   if (!blog.content) {
     return (

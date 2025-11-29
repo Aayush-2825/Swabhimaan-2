@@ -1,5 +1,4 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
 
 import { CalendarDays } from "lucide-react";
 import Image from "next/image";
@@ -9,7 +8,7 @@ import { payload } from "@/lib/payload";
 import type { SwabhimaanStory } from "@/payload-types";
 
 export default async function SwabhimaanStoriesPage() {
-  // Fetch latest 50 stories from Payload
+  // Fetch latest 50 stories
   const storiesData = await payload.find({
     collection: "swabhimaan-stories",
     limit: 50,
@@ -57,7 +56,8 @@ export default async function SwabhimaanStoriesPage() {
             const featureImageUrl =
               typeof story.featureImage === "string"
                 ? story.featureImage
-                : story.featureImage?.url;
+                : (story.featureImage?.url ?? "/dummy.png");
+
             return (
               <div
                 key={story.id}
@@ -84,7 +84,7 @@ export default async function SwabhimaanStoriesPage() {
                   {/* Metadata */}
                   <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-600 dark:text-neutral-400 mb-4">
                     <div className="flex items-center gap-1.5">
-                      <CalendarDays size={16} />{" "}
+                      <CalendarDays size={16} />
                       {new Date(
                         story.publishedAt || story.createdAt
                       ).toLocaleDateString()}
@@ -111,7 +111,7 @@ export default async function SwabhimaanStoriesPage() {
           })}
         </div>
 
-        {/* 🌟 Outro / CTA */}
+        {/* 🌟 Outro */}
         <div className="relative z-10 mt-20 p-10 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-md rounded-3xl border border-emerald-100 shadow-xl text-center">
           <FaFeatherAlt className="mx-auto text-emerald-600 text-4xl mb-4 animate-bounce" />
           <h2 className="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white mb-4">
