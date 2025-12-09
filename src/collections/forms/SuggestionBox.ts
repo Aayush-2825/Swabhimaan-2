@@ -13,7 +13,7 @@ export const SuggestionBox: CollectionConfig = {
     create: ({ req }) => !req.user,
     read: ({ req }) => !!req.user,
     update: () => false,
-    delete: () => false,
+    delete: ({ req }) => !!req.user,
   },
   fields: [
     {

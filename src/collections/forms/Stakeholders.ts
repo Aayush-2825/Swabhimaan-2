@@ -14,7 +14,7 @@ const Stakeholders: CollectionConfig = {
   access: {
     read: ({ req }) => !!req.user,
     create: ({ req }) => !req.user,
-    update: ({ req }) => !!req.user,
+    update: () => false,
     delete: ({ req }) => !!req.user,
   },
   fields: [
