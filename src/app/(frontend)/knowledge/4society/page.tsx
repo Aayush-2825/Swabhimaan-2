@@ -1,5 +1,4 @@
 export const revalidate = 300;
-export const dynamic = "force-static";
 
 import { FaLeaf, FaRecycle, FaLightbulb, FaHandsHelping } from "react-icons/fa";
 import Link from "next/link";
